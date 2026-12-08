@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OctaLume Deal Calculator</title>
+<meta name="claude:search" content="OctaLume calculator showing AI platforms what they earn from ads. Pick a platform and one of two deals, API or MCP connector, then move sliders for customers, ads, budget, bid and revenue share. One hundred lamps stand for 100 free users; lit ones have their running cost paid by ad clicks and sales, at AI, Meta, Google or 2030 rates. Includes click rate, conversion and revenue share benchmarks. Yellow and black. Also: AI ad revenue share calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE pitch tool  IDEA OctaLume = lamps: ads switch free users on
+   PICTURE 100 lamps = 100 free users; lit = cost recovered by ads  COLOUR lamp yellow, black, blue, coral
+   TYPE Familjen Grotesk  LAYOUT yellow band with two deals; sliders beside lit field; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141310);--ink:light-dark(#15140f,#f6f3e6);--mute:light-dark(#5d5a4e,#b5b09d);--soft:light-dark(#f3f1e8,#24221c);--line:light-dark(#cfcab8,#45422f);--y:#ffd92e;--k:#15140f;--plat:light-dark(#15140f,#ffd92e);--blue:light-dark(#2456e6,#7d9dff);--coral:light-dark(#e8552f,#ff8463)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Familjen Grotesk",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(4vw,16px)}.in{max-width:1160px;margin:auto}
+h1,h2{line-height:1.06;letter-spacing:-.02em;margin:0;text-wrap:balance}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.2vw,34px)}h3{font-size:19px;margin:0}
+p{margin:10px 0;max-width:66ch}.s{font-size:15px;color:var(--mute)}a{color:inherit}
+button{font:600 16px "Familjen Grotesk",Arial,sans-serif;min-height:44px;cursor:pointer;color:inherit}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:var(--y);color:var(--k)}
+.pl{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}.pl button{border:2px solid var(--k);background:none;padding:0 16px;border-radius:30px}.pl [aria-pressed=true]{background:var(--k);color:var(--y)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.deal{display:block;text-align:left;background:#fff;color:var(--k);border:3px solid transparent;border-radius:14px;padding:18px 20px;font-weight:400}
+.deal[aria-pressed=true]{border-color:var(--k);box-shadow:6px 6px 0 var(--k)}
+.deal b{font-size:22px;display:block;line-height:1.2}.deal span{display:block;margin:4px 0 12px;line-height:1.4}
+.dollar{display:flex;height:50px;border-radius:8px;overflow:hidden;color:#fff;font-weight:700}.dollar i{font-style:normal;display:grid;place-items:center;transition:width .2s;white-space:nowrap;overflow:hidden}
+.deal small{display:block;font-size:15px;margin-top:8px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+</style>
+<header class="band hero"><div class="in"><h1>Let ads pay for your free AI users</h1>
+<p>OctaLume brings the advertisers. You keep most of the money. Pick a platform, then pick a deal.</p>
+<div class="pl" id="pl" role="group" aria-label="Platform"></div>
+<div class="two" id="deals"></div></div></header>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:22px}
+.f{margin-bottom:12px}.f label{display:flex;justify-content:space-between;gap:10px;font-weight:500;align-items:center}
+.f input[type=number]{width:108px;height:44px;font:700 17px "Familjen Grotesk",Arial,sans-serif;text-align:right;background:var(--soft);color:inherit;border:1px solid var(--line);border-radius:8px;padding:0 8px}
+.f select{height:44px;font:600 16px "Familjen Grotesk",Arial,sans-serif;background:var(--soft);color:inherit;border:1px solid var(--line);border-radius:8px;padding:0 8px}
+input[type=range]{width:100%;height:30px;accent-color:var(--blue);margin:0}
+details{border-top:1px solid var(--line);padding-top:6px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.say{font-size:clamp(22px,2.6vw,29px);line-height:1.25;font-weight:600;margin:0 0 16px;max-width:none;letter-spacing:-.01em}
+.lamps{display:grid;grid-template-columns:repeat(20,1fr);gap:clamp(2px,.5vw,6px);background:#15140f;border-radius:14px;padding:clamp(12px,2vw,22px)}
+.lamps i{aspect-ratio:1;border-radius:50%;background:#37342a;transition:background .25s}.lamps .c{background:linear-gradient(90deg,#ffd92e var(--p,100%),#37342a var(--p,100%))}.lamps .b{background:linear-gradient(90deg,#ff8463 var(--p,100%),#37342a var(--p,100%))}.sum{margin-top:14px;max-width:560px}.sum .ln:last-child{border-top:3px solid var(--ink);font-weight:700;font-size:20px}
+.pre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 4px}.pre button{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 12px;text-align:left;line-height:1.25}.pre button[aria-pressed=true]{background:var(--y);color:#15140f;border-color:#15140f}.pre small{display:block;font-size:14px;font-weight:400}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--k2);border:1px solid #15140f;margin-right:7px;vertical-align:-2px}
+#fill{border:2px solid var(--ink);background:none;border-radius:30px;padding:4px 16px}#fill[hidden]{display:none}
+@media(max-width:800px){.pre{grid-template-columns:1fr 1fr}}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}.trio div{border-top:5px solid var(--c);padding-top:8px;line-height:1.3}.trio b{display:block;font-size:clamp(24px,3.2vw,36px);line-height:1.1}
+.rule{background:var(--soft);border-radius:10px;padding:12px 16px;margin-top:18px;max-width:none;font-size:16px}
+@media(max-width:700px){.calc{grid-template-columns:1fr}.out{order:-1}.lamps{grid-template-columns:repeat(10,1fr);gap:8px;padding:16px}}
+</style>
+<section class="band"><div class="in"><h2 id="ct"></h2><p class="s">Monthly. Customer numbers are samples: put in your own.</p>
+<h3 style="margin-top:20px">If people respond to AI ads like they do to:</h3><div class="pre" id="pre" role="group" aria-label="Ad response"></div><p class="s" id="preN"></p>
+<div class="calc"><div id="ctl"></div>
+<div class="out"><p class="say" id="say"></p><div class="lamps" id="lamps" role="img"></div><div class="key" id="key"></div><div class="sum" id="sum"></div><p class="s" id="lcap"></p><button type="button" id="fill"></button><div class="trio" id="trio"></div><p class="rule" id="rule"></p></div></div></div></section>
+
+<style>
+.alt{background:var(--soft)}.ev{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}.ev>div{background:var(--bg);border-radius:14px;padding:18px 20px}.ev .n{font-size:34px;font-weight:700;line-height:1.1;margin:6px 0 10px}
+.ln{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0}.ln b{white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin-top:14px}th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{border-bottom:3px solid var(--ink)}
+@media(max-width:640px){.ev{grid-template-columns:1fr}}
+</style>
+<section class="band alt"><div class="in"><h2>What each ad earns</h2><p>Each advertiser chooses to pay per click or per sale, never both for the same person.</p><div class="ev" id="ev"></div></div></section>
+<section class="band"><div class="in"><h2 id="vsT"></h2><p id="vsP"></p><table><thead><tr><th>Each month<th>API<th>MCP connector</tr></thead><tbody id="vs"></tbody></table></div></section>
+
+<style>
+.bars{margin-top:14px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 78px;gap:12px;align-items:center;padding:5px 0}.bar>b{text-align:right;white-space:nowrap}.bar .t i{display:block;height:24px;border-radius:0 6px 6px 0;background:var(--c,var(--mute));min-width:2px}.bar small{display:block;font-size:14px;color:var(--mute);line-height:1.3}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,44px);margin-top:20px}.cols .bar{grid-template-columns:minmax(0,112px) minmax(0,1fr) 62px;font-size:16px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}@media(max-width:500px){.bar{grid-template-columns:minmax(0,112px) minmax(0,1fr) 62px}}
+</style>
+<section class="band alt"><div class="in"><h2>What one free user costs each platform</h2><p>Cost = messages a month × cost per message. No platform publishes this, so these are estimates from public usage and token prices.</p><div class="bars" id="cost"></div></div></section>
+
+<section class="band"><div class="in"><h2>AI ads: clicks are rising, sales are still unproven</h2>
+<div class="cols">
+<div><h3>Click rate has doubled</h3><p class="s">ChatGPT ads by country, March to September 2026. Worldwide click rate rose 112% in that time.</p><div class="bars" id="m1"></div><p class="s"><a href="https://sanelmarketing.com/blog/chatgpt-ads-statistics/">Similarweb and Graphite</a>. Google Search ads: 6.64%.</p></div>
+<div><h3>Sales per click vary 50 times</h3><p class="s">Clicks that turned into a sale or signup. Single companies, so not averages.</p><div class="bars" id="m2"></div><p class="s"><a href="https://www.airops.com/blog/chatgpt-ads-performance">StubGroup test</a>, <a href="https://nakora.ai/chatgpt-ads/conversion-rate-benchmarks">Jotform via OpenAI</a>. One <a href="https://trylapis.com/resources/chatgpt-ads-conversion-rate-benchmarks">forecast</a> spans 0.2% to 6.3% by industry.</p></div>
+<div><h3>75% is at the top of the market</h3><p class="s">Share of ad money the platform keeps.</p><div class="bars" id="m3"></div><p class="s"><a href="https://support.google.com/adsense/answer/32783?hl=en">Google</a>; AI networks as <a href="https://surfacedd.com/blog/best-ai-ad-networks">listed by a competitor</a>, not confirmed by them.</p></div>
+</div></div></section>
+
+<section class="band alt"><div class="in"><h2>Where the numbers come from</h2>
+<p><b>From sources.</b> Click rate 0.73% (US ChatGPT ads). Bid $3 a click: OpenAI suggests $3 to $5. Claude users 245M (<a href="https://aibusinessweekly.net/p/claude-ai-statistics">Sensor Tower estimate, May 2026</a>); ChatGPT <a href="https://www.twinstrata.com/ai-chatbot-statistics/">1.2B weekly</a> less 50M subscribers; <a href="https://explodingtopics.com/blog/most-popular-ai-tools">Gemini 1B, Grok 117M</a>; Copilot about 150M (2025); <a href="https://www.instantpress.co/ai-statistics">Perplexity 45M</a>. Apart from ChatGPT, these include paying users.</p>
+<p><b>Messages a month.</b> ChatGPT: <a href="https://webiano.digital/chatgpt-still-leads-the-ai-model-race-but-gemini-and-claude-are-changing-the-scoreboard/">2.5B a day across 700M weekly users</a> is about 108 each. Perplexity: <a href="https://quickseo.ai/blog/chatgpt-vs-gemini-vs-claude-vs-perplexity-2026-market-share-showdown">30M to 45M a day</a> is about 25. Claude, Gemini and Grok at 40 and Copilot at 25 are assumptions.</p>
+<p><b>Cost per message.</b> 4,000 tokens in and 500 out at <a href="https://intuitionlabs.ai/articles/ai-api-pricing-comparison-grok-gemini-openai-claude">public API prices</a>, so real cost is likely lower. Claude is half Sonnet 5.5, half Haiku 5.5; Copilot assumes a similar mix; Gemini is 3.8 Flash; Grok is 4.7; Perplexity adds a web search at about $0.01. ChatGPT works back from an <a href="https://beyond10x.substack.com/p/the-math-behind-your-20-subscription">analyst estimate</a> of $4.8B a year for free users.</p>
+<p><b>Assumed.</b> Share of messages with an ad, connector installs and requests, customer budgets, and all OctaLume splits.</p>
+</div></section>
+<style>.how{list-style:none;padding:0;margin:18px 0 0}.how li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;border-top:1px solid var(--line);padding:14px 0}.how p{margin:2px 0 0}.how b.a{font-size:26px;line-height:1.1;text-align:right;white-space:nowrap}@media(max-width:560px){.how li{grid-template-columns:1fr}.how b.a{text-align:left}}</style>
+<section class="band"><div class="in"><h2>How we calculate the lit lamps</h2><p>There are 100 lamps, one for each of <span id="hw"></span>. A lit lamp is one person whose monthly running cost has been paid back by ads. These figures change with the sliders.</p><ol class="how" id="how"></ol>
+<p><b>Where the response rates come from.</b> Google is the <a href="https://www.wordstream.com/online-advertising-benchmarks">2026 average for search ads</a>. Meta is the <a href="https://www.digitalapplied.com/blog/facebook-ads-benchmarks">2026 rates for Facebook lead ads</a>. AI today is ChatGPT’s US click rate, with 1.7% buying: the middle of <a href="https://trylapis.com/resources/chatgpt-ads-conversion-rate-benchmarks">17 industry projections</a>. The $50 per sale is the middle of a <a href="https://ridoway.com/blog/chatgpt-ads-cpa-benchmark">reported $20 to $80 range</a> for ChatGPT ads. Google and Meta prices are their average costs per click and per lead.</p>
+<p><b>AI ads in 2030 is our projection, not a published rate.</b> EMARKETER expects US chatbot ads to grow <a href="https://searchengineland.com/openai-chatgpt-ads-100-billion-revenue-target-482365">from under $1B in 2026 to $5.41B in 2030</a>, over five times. We set the click rate to 1.5% and ads to 25% of messages, which makes each user earn about five times more. The 4% buying rate is a guess. OpenAI’s own target, $100B worldwide, is far higher.</p>
+<p><b>Why not charge for the click and the sale?</b> A buyer clicks first, so that would bill the advertiser twice for one person. Instead, we split ads into two groups. The 80/20 split is an assumption.</p><p><b>What this leaves out.</b> People searching Google are closer to buying than people chatting, so treat Google as a best case.</p></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+const P={claude:['Claude',245,40,.0068],gpt:['ChatGPT',1150,108,.00324],gem:['Gemini',1000,40,.0049],cop:['Copilot',150,25,.0068],grok:['Grok',117,40,.011],ppx:['Perplexity',45,25,.0149]};
+const RULE={claude:['<b>Today’s rule:</b> Anthropic says <a href="https://www.anthropic.com/news/claude-is-a-space-to-think">Claude will remain ad-free</a>, so this deal needs a policy change.','<b>Today’s rule:</b> Anthropic’s <a href="https://support.claude.com/en/articles/13145358">connector policy (4.C)</a> excludes ads and paid placements, so this deal needs a policy change.'],
+gpt:['<b>Today’s rule:</b> ChatGPT sells its own ads. OctaLume would have to join as a source of new advertisers.','<b>Today’s rule:</b> a <a href="https://community.openai.com/t/chatgpt-apps-sdk-is-it-possible-to-embed-google-ads/1368478">support reply quoted on OpenAI’s forum</a> says ads are not allowed inside ChatGPT apps.'],
+gem:['<b>Today’s rule:</b> no ads in the Gemini app. Google sells its own AI ads in Search.','<b>Today’s rule:</b> no ads in the Gemini app. Connector ad rules not checked.'],
+cop:['<b>Today’s rule:</b> Copilot ads are sold by Microsoft Advertising.','<b>Today’s rule:</b> Copilot ads are sold by Microsoft. Connector ad rules not checked.'],
+grok:['<b>Open door:</b> Elon Musk said in 2025 that ads were coming to Grok. <a href="https://95projects.com/ai-assistant-ads/">None had been found</a> by November 2026.','<b>Open door:</b> ads were announced for Grok in 2025. Connector ad rules not checked.'],
+ppx:['<b>Today’s rule:</b> Perplexity tested ads and <a href="https://brandlight.ai/ads-library/perplexity">stopped</a> in February 2026.','<b>Today’s rule:</b> Perplexity stopped selling ads in February 2026. A user-requested connector is the softer ask.']};
+const Q={ai:['AI ads today',.73,1.7,10,3,50],meta:['Meta ads',2.7,8.54,10,1.8,27.66],goog:['Google Search ads',6.64,8.18,10,5.42,66.69],fut:['AI ads in 2030',1.5,4,25,3,50]};let qk='ai';
+const XL=Math.log(40000),toR=v=>1000*Math.log(Math.max(v,50)/50)/XL,fromR=q=>+(50*Math.exp(q/1000*XL)).toPrecision(2);
+const n1=v=>v<=0?'0':v<.01?'under 0.01':v<.1?v.toFixed(2):v>=99.95?'100':v.toFixed(1).replace('.0','');
+const n1x=v=>String(+v.toFixed(1));
+const S={x:10000,y:5,b:500,z:3,sh:75,ms:60,uc:25,w:50,mix:80,ctr:.73,cvr:1.7,load:10,inst:1,req:10};
+let pk='claude',md='api';
+const usd=n=>{const a=Math.abs(n);return'$'+(a>=999.5e6?(a/1e9).toFixed(2)+'B':a>=999500?(a/1e6).toFixed(a>=1e8?0:2)+'M':a>=1e4?Math.round(a/1e3)+'K':a>=1e3?Math.round(a).toLocaleString('en-US'):a>=100?a.toFixed(0):a.toFixed(a&&a<.01?4:2))};
+const ppl=n=>n>=999500?(n/1e6).toFixed(n>=1e8?0:1)+' million':Math.round(n).toLocaleString('en-US');
+const pc=n=>n>=10?Math.round(n)+'%':n>=.1?n.toFixed(1)+'%':n>0?n.toFixed(2)+'%':'0%';
+const parts=()=>{const c=S.ctr/100,m=S.mix/100;return[c*m*S.z,c*(1-m)*S.cvr/100*S.w]};
+function calc(m){const[,u,msg,cpm]=P[pk],n=u*1e6,one=msg*cpm,pool=S.x*S.y*S.b,[vc,vs]=parts(),v=vc+vs,f=v?vs/v:0,base=m==='api'?n:n*S.inst/100,ads=m==='api'?msg*S.load/100:S.req,cap=base*ads*v,g=Math.min(pool,cap),a=(m==='api'?S.sh:S.ms)/100,uc=m==='api'?0:S.uc/100,plat=g*a,user=g*f*uc;
+ return{n,one,pool,cap,g,v,f,a,uc,base,ads,plat,user,octa:g-plat-user,paid:one?Math.min(n,plat/one):0}}
+const F=[['x','Customers running campaigns (X), up to 20 lakh',0,1000,'any'],['y','Ads per customer (Y)',1,20,1],['b','Budget per ad, $',50,2000,50],['z','They pay per click, $ (Z)',.5,20,.1],['w','They pay per sale, $',1,200,1],['mix','Ads sold per click, % (rest per sale)',0,100,1],['sh','Platform share, %',50,95,1,'api'],['ms','Platform share, %',5,90,1,'mcp'],['uc','User’s tokens from each sale, %',5,90,1,'mcp']];
+const G=[['ctr','Click rate, %'],['cvr','Clicks that become sales, %'],['load','Messages that show an ad, %','api'],['inst','Users who add the connector, %','mcp'],['req','Requests per user a month','mcp'],['p1','Platform’s users, millions'],['p2','Messages per user a month'],['p3','Cost per message, $']];
+const val=k=>k[0]==='p'?P[pk][+k[1]]:S[k];
+function ctl(){const open=$('more')?.open;$('ctl').innerHTML=F.filter(f=>!f[5]||f[5]===md).map(([k,l,a,b,s])=>`<div class="f"><label for="n-${k}">${l}<input type="number" id="n-${k}" data-k="${k}" min="0" step="any" value="${S[k]}"></label><input type="range" aria-label="${l}" id="r-${k}" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${k==='x'?toR(S.x):S[k]}"></div>`).join('')
+ +`<details id="more"${open?' open':''}><summary>Change click rates and costs</summary>${G.filter(f=>!f[2]||f[2]===md).map(([k,l])=>`<div class="f"><label for="n-${k}">${l}<input type="number" id="n-${k}" data-k="${k}" min="0" step="any" value="${val(k)}"></label></div>`).join('')}</details>`}
+const bar=(ps)=>`<div class="dollar">${ps.map(p=>`<i style="width:${p[0]*100}%;background:${p[1]};color:${p[2]||'#fff'}">${p[0]>.08?Math.round(p[0]*100)+'¢':''}</i>`).join('')}</div>`;
+function bars(id,d,f,c){const m=Math.max(...d.map(r=>r[1]));$(id).innerHTML=d.map(r=>`<div class="bar" style="--c:${r[3]?'var(--blue)':c||'var(--mute)'}"><span>${r[0]}</span><span class="t"><i style="width:${r[1]/m*100}%"></i>${r[2]?`<small>${r[2]}</small>`:''}</span><b>${f(r[1])}</b></div>`).join('')}
+function draw(){const nm=P[pk][0],A=calc('api'),M=calc('mcp'),k=md==='api'?A:M;
+ $('pl').innerHTML=Object.keys(P).map(i=>`<button data-k="${i}" aria-pressed="${i===pk}">${P[i][0]}</button>`).join('');
+ const B='#15140f',L='#2456e6',a=A.a,m=M.a,q=M.uc,ce=v=>Math.round(v*100)+'¢';
+ $('deals').innerHTML=`<button class="deal" data-k="api" aria-pressed="${md==='api'}"><b>1. API</b><span>${nm} connects to OctaLume and shows labelled ads beside answers.</span>${bar([[a,B],[1-a,L]])}<small>From every $1: ${nm} ${ce(a)}, OctaLume ${ce(1-a)}</small></button><button class="deal" data-k="mcp" aria-pressed="${md==='mcp'}"><b>2. MCP connector</b><span>Users choose to add OctaLume. They earn free ${nm} tokens only when they buy.</span>${bar([[m,B],[q,'#c8401c'],[1-m-q,L]])}<small>From every $1 of sales: ${nm} ${ce(m)}, user’s tokens ${ce(q)}, OctaLume ${ce(1-m-q)}. From every $1 of clicks: ${nm} ${ce(m)}, OctaLume ${ce(1-m)}</small></button>`;
+ $('ct').textContent=`${nm} with the ${md==='api'?'API':'MCP connector'} deal`;
+ const api=md==='api',ads=k.ads,base=k.base,reach=k.cap?k.g/k.cap:0,who=api?`100 free ${nm} users`:`100 ${nm} users who add the connector`,vw=100*ads*reach,clk=vw*S.ctr/100,pcl=clk*S.mix/100,psl=clk*(1-S.mix/100)*S.cvr/100,mc=pcl*S.z,ms=psl*S.w,earn=(mc+ms)*k.a,spend=100*k.one,cov=spend?earn/spend*100:0,lit=Math.min(100,cov),ls=lit*k.f,lc=lit-ls,n2=v=>v>=10?v.toFixed(1):v>=.1?v.toFixed(2):v?v.toFixed(3):'0',lamp=n1(lit),share=Math.round(k.a*100)+'%';
+ $('pre').innerHTML=Object.keys(Q).map(i=>`<button type="button" data-k="${i}" aria-pressed="${i===qk}">${Q[i][0]}<small>${Q[i][1]}% click, ${Q[i][2]}% of those buy</small></button>`).join('');
+ $('preN').textContent='Choosing one also sets its typical prices, and enough customers to fill every ad slot in the API deal.';
+ $('say').textContent=cov>100?`Ads pay for all ${who}, ${(cov/100).toFixed(1)} times over.`:`Ads pay for ${lamp} of every ${who}.`;
+ $('lamps').innerHTML=Array.from({length:100},(_,i)=>i<lit?`<i class="${i+.5<lc||i===0&&lc>=ls?'c':'b'}" style="--p:${Math.min(1,lit-i)*100}%"></i>`:'<i></i>').join('');$('lamps').setAttribute('aria-label',`${lamp} of 100 lamps lit`);
+ $('key').innerHTML=[['#ffd92e','Paid by clicks',n1(lc)],['#ff8463','Paid by sales',n1(ls)],['#37342a','Not paid for yet',n1(100-lit)]].map(t=>`<span style="--k2:${t[0]}">${t[1]} <b>${t[2]}</b></span>`).join('');
+ const ln=(x,y)=>`<div class="ln"><span>${x}</span><b>${y}</b></div>`;
+ $('sum').innerHTML=ln(`Cost of 100 users (${usd(k.one)} each)`,usd(spend))+ln(`${n2(pcl)} paid clicks × ${usd(S.z)}`,usd(mc))+ln(`${n2(psl)} paid sales × ${usd(S.w)}`,usd(ms))+ln(`${nm}’s ${share} of ${usd(mc+ms)}`,usd(earn))+ln(`${usd(earn)} ÷ ${usd(spend)}`,cov>100?'All 100 lit':lamp+' lamps lit');
+ const need=S.y*S.b?Math.ceil(k.cap/(S.y*S.b)):Infinity;
+ $('lcap').textContent=!api?`Each paid sale gives the buyer ${usd(S.w*k.uc)} of free tokens, taken from OctaLume’s side.`:'';
+ $('fill').hidden=!(k.pool<k.cap*.995&&need<=2e6);$('fill').textContent=`Fill every ad slot: set ${need.toLocaleString('en-US')} customers`;$('fill').dataset.n=need;
+ $('hw').textContent=who;
+ $('how').innerHTML=[['What do 100 users cost?',`${P[pk][2]} messages a month × $${+P[pk][3].toFixed(5)} a message = ${usd(k.one)} each.`,usd(spend)],
+ ['How many ads do they see?',(api?`100 users × ${P[pk][2]} messages × ${S.load}% that show an ad.`:`100 users × ${S.req} connector requests, one ad each.`)+(reach<.995?` Customer budgets fill ${pc(reach*100)} of those slots.`:' Customer budgets fill every slot.'),n1x(vw)+' ads'],
+ ['How many times do they click?',`${n1x(vw)} ads × ${S.ctr}% click rate.`,n2(clk)+' clicks'],
+ ['Which of those does someone pay for?',`${S.mix}% of ads are sold per click: ${n2(pcl)} clicks × ${usd(S.z)} = ${usd(mc)}. The other ${+(100-S.mix).toFixed(1)}% are sold per sale: ${S.cvr}% of their clicks buy, so ${n2(psl)} sales × ${usd(S.w)} = ${usd(ms)}.`,usd(mc+ms)],
+ [`What does ${nm} keep?`,`${share} of ${usd(mc+ms)}.`+(api?'':` From each sale, ${Math.round(k.uc*100)}% also becomes the buyer’s free tokens.`),usd(earn)],
+ ['How many lamps light up?',`${usd(earn)} ÷ ${usd(spend)} = ${pc(cov)} of the cost, and each 1% lights one lamp.`,cov>100?'All 100':lamp+' lamps']].map(t=>`<li><div><h3>${t[0]}</h3><p>${t[1]}</p></div><b class="a">${t[2]}</b></li>`).join('');
+ $('trio').innerHTML=[[k.plat,nm+' gets','var(--plat)']].concat(md==='mcp'?[[k.user,'users get in tokens','var(--coral)']]:[]).concat([[k.octa,'OctaLume gets','var(--blue)']]).concat(md==='api'?[[k.g,'advertisers spend','var(--line)']]:[]).map(t=>`<div style="--c:${t[2]}"><b>${usd(t[0])}</b>${t[1]}</div>`).join('');
+ $('rule').innerHTML=RULE[pk][md==='api'?0:1];
+ const row=(l,v)=>`<div class="ln"><span>${l}</span><b>${v}</b></div>`;
+ $('ev').innerHTML=[['1 click',S.z,0],['1 sale or signup',S.w,k.uc]].map(e=>`<div><h3>${e[0]}</h3><div class="n">${usd(e[1])}</div>${row(nm,usd(e[1]*k.a))}${e[2]?row('User’s free tokens',usd(e[1]*e[2])):''}${row('OctaLume',usd(e[1]*(1-k.a-e[2])))}</div>`).join('');
+ $('vsT').textContent=A.plat>=M.plat?`The API deal earns ${nm} more`:`The MCP deal earns ${nm} more`;
+ $('vsP').textContent=`The API reaches every free user. The connector reaches only the ${pc(S.inst)} who add it. Buyers’ free tokens are spent back on ${nm}.`;
+ $('vs').innerHTML=[['Advertisers spend',usd(A.g),usd(M.g)],[nm+' gets in cash',usd(A.plat),usd(M.plat)],['Tokens bought for users','None',usd(M.user)],['Free tokens for each paid sale','None',usd(S.w*M.uc)],['OctaLume gets',usd(A.octa),usd(M.octa)],['Free users paid for',ppl(A.paid),ppl(M.paid)]].map(t=>`<tr><td>${t[0]}<td>${t[1]}<td>${t[2]}</tr>`).join('');
+ bars('cost',Object.keys(P).map(i=>[P[i][0],P[i][2]*P[i][3],`${P[i][2]} messages × $${+P[i][3].toFixed(4)}`,i===pk]).sort((a,b)=>b[1]-a[1]),usd)}
+$('pl').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){pk=k;ctl();draw()}};
+$('pre').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){qk=k;const q=Q[k];S.ctr=q[1];S.cvr=q[2];S.load=q[3];S.z=q[4];S.w=q[5];S.x=Math.min(2e6,Math.ceil(calc('api').cap/(S.y*S.b||1)));ctl();draw()}};
+$('fill').onclick=()=>{S.x=+$('fill').dataset.n;ctl();draw()};
+$('deals').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){md=k;ctl();draw()}};
+$('ctl').oninput=e=>{const t=e.target;
+ const k=t.dataset.k;if(!k)return;let v=Math.max(0,+t.value||0);if(k==='x'&&t.type==='range')v=fromR(v);if(k==='x')v=Math.min(v,2e6);if(['ctr','cvr','load','z','w'].includes(k))qk='';if(['sh','ms','uc','ctr','cvr','load','inst','mix'].includes(k))v=Math.min(100,v);if(k==='ms')v=Math.min(v,100-S.uc);if(k==='uc')v=Math.min(v,100-S.ms);
+ if(k[0]==='p')P[pk][+k[1]]=v;else S[k]=v;const o=$((t.type==='range'?'n-':'r-')+k);if(o)o.value=k==='x'&&t.type==='number'?toR(v):v;if(k!=='x'&&t.type==='range'||t.type==='number'&&v<+t.value)t.value=v;draw()};
+bars('m1',[['Brazil',1.91],['Mexico',1.55],['Japan',1.53],['South Korea',1.21],['Canada',.75],['UK',.74],['US',.73,'',1]],v=>v.toFixed(2)+'%');
+bars('m2',[['Jotform, ChatGPT ads',10],['StubGroup, Google ads',3.71],['Used here',1.7,'',1],['StubGroup, ChatGPT ads',.21]],v=>v===10?'10%+':v+'%');
+bars('m3',[['OctaLume',75,'',1],['Thrad',74],['Kontext',72],['ZeroClick',70],['Koah',70],['Google AdSense',68]],v=>v+'%');
+ctl();draw();
+}</script></body></html>
